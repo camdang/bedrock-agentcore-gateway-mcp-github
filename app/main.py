@@ -32,6 +32,7 @@ _secrets_client = boto3.client("secretsmanager", region_name=AWS_REGION)
 GITHUB_TOKEN: Optional[str] = None
 GITHUB_TOKEN_EXP: int = 0
 
+HTTPX_TIMEOUT = os.environ.get("HTTPX_TIMEOUT", 30);
 
 def _load_app_creds() -> dict:
     """Read the GitHub App credentials from Secrets Manager.
@@ -57,7 +58,7 @@ def _mint_installation_token() -> tuple[str, int]:
     }
     encoded_jwt = jwt.encode(payload, private_key, algorithm="RS256")
 
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.post(
             f"{GITHUB_API}/app/installations/{installation_id}/access_tokens",
             headers={
@@ -128,7 +129,7 @@ class Comment(BaseModel):
 @mcp.tool()
 def get_issue(owner: str, repo: str, issue_number: int) -> Issue:
     """Fetch an issue's title, body, state, labels, and URL."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}",
             headers=_headers(),
@@ -148,7 +149,7 @@ def get_issue(owner: str, repo: str, issue_number: int) -> Issue:
 @mcp.tool()
 def list_issue_comments(owner: str, repo: str, issue_number: int) -> List[Comment]:
     """List all comments on an issue in chronological order."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/comments",
             headers=_headers(),
@@ -169,7 +170,7 @@ def list_issue_comments(owner: str, repo: str, issue_number: int) -> List[Commen
 @mcp.tool()
 def comment_on_issue(owner: str, repo: str, issue_number: int, body: str) -> dict:
     """Post a comment on an issue. Returns {id, url}."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.post(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/comments",
             headers=_headers(),
@@ -183,7 +184,7 @@ def comment_on_issue(owner: str, repo: str, issue_number: int, body: str) -> dic
 @mcp.tool()
 def update_comment(owner: str, repo: str, comment_id: int, body: str) -> str:
     """Edit an existing issue comment by id. Returns the comment URL."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.patch(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/comments/{comment_id}",
             headers=_headers(),
@@ -199,7 +200,7 @@ def update_comment(owner: str, repo: str, comment_id: int, body: str) -> str:
 @mcp.tool()
 def assign_issue(owner: str, repo: str, issue_number: int, assignees: List[str]) -> List[str]:
     """Add assignees to an issue. Returns the final list of assignee logins."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.post(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/assignees",
             headers=_headers(),
@@ -215,7 +216,7 @@ def assign_issue(owner: str, repo: str, issue_number: int, assignees: List[str])
 @mcp.tool()
 def set_labels(owner: str, repo: str, issue_number: int, labels: List[str]) -> List[str]:
     """Replace an issue's labels with the given set. Returns the final labels."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.put(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/labels",
             headers=_headers(),
@@ -228,7 +229,7 @@ def set_labels(owner: str, repo: str, issue_number: int, labels: List[str]) -> L
 @mcp.tool()
 def add_labels(owner: str, repo: str, issue_number: int, labels: List[str]) -> List[str]:
     """Add labels to an issue without removing existing ones."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.post(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/labels",
             headers=_headers(),
@@ -241,7 +242,7 @@ def add_labels(owner: str, repo: str, issue_number: int, labels: List[str]) -> L
 @mcp.tool()
 def remove_label(owner: str, repo: str, issue_number: int, label: str) -> bool:
     """Remove a single label from an issue. Returns True on success."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.delete(
             f"{GITHUB_API}/repos/{owner}/{repo}/issues/{issue_number}/labels/{label}",
             headers=_headers(),
@@ -255,7 +256,7 @@ def remove_label(owner: str, repo: str, issue_number: int, label: str) -> bool:
 @mcp.tool()
 def get_file(owner: str, repo: str, path: str, ref: str = "main") -> str:
     """Read a file's content from the repository. Returns the decoded text content."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/contents/{path}",
             headers=_headers(),
@@ -270,7 +271,7 @@ def get_file(owner: str, repo: str, path: str, ref: str = "main") -> str:
 @mcp.tool()
 def list_files(owner: str, repo: str, path: str = "", ref: str = "main") -> List[str]:
     """List files and directories at a given path in the repository."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/contents/{path}",
             headers=_headers(),
@@ -289,7 +290,7 @@ def list_files(owner: str, repo: str, path: str = "", ref: str = "main") -> List
 @mcp.tool()
 def create_branch(owner: str, repo: str, branch: str, from_branch: str = "main") -> str:
     """Create a new branch from `from_branch`. Returns the new ref name."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/git/ref/heads/{from_branch}",
             headers=_headers(),
@@ -315,7 +316,7 @@ def put_file(
     message: str,
 ) -> str:
     """Create or update a file on a branch via the Contents API. Returns the commit SHA."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         existing = c.get(
             f"{GITHUB_API}/repos/{owner}/{repo}/contents/{path}",
             headers=_headers(),
@@ -351,7 +352,7 @@ def create_pull_request(
     draft: bool = False,
 ) -> dict:
     """Open a PR from `head` → `base`. Returns {number, url}."""
-    with httpx.Client(timeout=30) as c:
+    with httpx.Client(timeout=HTTPX_TIMEOUT) as c:
         r = c.post(
             f"{GITHUB_API}/repos/{owner}/{repo}/pulls",
             headers=_headers(),
