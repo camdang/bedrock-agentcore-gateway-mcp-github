@@ -2,12 +2,12 @@
 # Shared configuration for AgentCore Gateway MCP deployment
 
 # AWS — derived from CLI; region can be overridden via env or --region flag
-export AWS_REGION="${AWS_REGION:-$(aws configure get region 2>/dev/null || echo "us-west-2")}"
+export AWS_REGION="${AWS_REGION:-$(aws configure get region 2>/dev/null || echo "us-east-1")}"
 export AWS_ACCOUNT_ID="${AWS_ACCOUNT_ID:-$(aws sts get-caller-identity --query Account --output text)}"
 
 # Naming
-export PROJECT_NAME="github-mcp-cdang"
-export RUNTIME_NAME="${PROJECT_NAME}-runtime"
+export PROJECT_NAME="github-mcp"
+export RUNTIME_NAME="${PROJECT_NAME//-/_}_runtime"
 export GATEWAY_NAME="${PROJECT_NAME}-gateway"
 export ECR_REPO_NAME="${PROJECT_NAME}"
 export IAM_ROLE_NAME="agentcore-${PROJECT_NAME}-role"
@@ -28,7 +28,8 @@ export GATEWAY_AUTH_TYPE="AWS_IAM"
 
 # GitHub App credentials (stored in Secrets Manager)
 # ARN is set by deploy-credential.sh and saved to state
-export GITHUB_APP_SECRET_ARN="${GITHUB_APP_SECRET_ARN:-}"
+export GITHUB_APP_SECRET_ARN=${GITHUB_APP_SECRET_ARN:-}
+export GITHUB_API=${GITHUB_API:-"https://api.github.com"}
 
 # State file (tracks deployed resource IDs for teardown)
 export STATE_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.deployed-state.json"

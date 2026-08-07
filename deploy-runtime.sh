@@ -216,24 +216,26 @@ if [[ -n "$EXISTING_RUNTIME" ]]; then
   echo "Runtime '${RUNTIME_NAME}' already exists (${RUNTIME_ID}). Updating..."
   aws bedrock-agentcore-control update-agent-runtime \
     --agent-runtime-id "$RUNTIME_ID" \
+    --description "MCP server for ${GITHUB_API} with authorized app ${GITHUB_APP_INSTALLATION_ID}" \
     --region "$AWS_REGION" \
     --agent-runtime-artifact "{\"containerConfiguration\": {\"containerUri\": \"${IMAGE_URI}\"}}" \
     --role-arn "$ROLE_ARN" \
     --network-configuration "{\"networkMode\": \"${RUNTIME_NETWORK_MODE}\"}" \
     --protocol-configuration "{\"serverProtocol\": \"${RUNTIME_PROTOCOL}\"}" \
-    --environment-variables "GITHUB_APP_SECRET_ARN=${SECRET_ARN}" \
+    --environment-variables "AWS_REGION=${AWS_REGION},GITHUB_API=${GITHUB_API},GITHUB_APP_SECRET_ARN=${SECRET_ARN}" \
     --lifecycle-configuration "{\"idleRuntimeSessionTimeout\": ${RUNTIME_IDLE_TIMEOUT}, \"maxLifetime\": ${RUNTIME_MAX_LIFETIME}}"
   RUNTIME_ARN=$(echo "$EXISTING_RUNTIME" | jq -r '.agentRuntimeArn')
 else
   echo "Creating runtime '${RUNTIME_NAME}'..."
   RUNTIME_RESPONSE=$(aws bedrock-agentcore-control create-agent-runtime \
-    --agent-runtime-name "$RUNTIME_NAME" \
+    --agent-runtime-name "${RUNTIME_NAME}-${GITHUB_APP_INSTALLATION_ID}" \
+    --description "MCP server for ${GITHUB_API} with authorized app ${GITHUB_APP_INSTALLATION_ID}" \
     --region "$AWS_REGION" \
     --agent-runtime-artifact "{\"containerConfiguration\": {\"containerUri\": \"${IMAGE_URI}\"}}" \
     --role-arn "$ROLE_ARN" \
     --network-configuration "{\"networkMode\": \"${RUNTIME_NETWORK_MODE}\"}" \
     --protocol-configuration "{\"serverProtocol\": \"${RUNTIME_PROTOCOL}\"}" \
-    --environment-variables "GITHUB_APP_SECRET_ARN=${SECRET_ARN}" \
+    --environment-variables "AWS_REGION=${AWS_REGION},GITHUB_API=${GITHUB_API},GITHUB_APP_SECRET_ARN=${SECRET_ARN}" \
     --lifecycle-configuration "{\"idleRuntimeSessionTimeout\": ${RUNTIME_IDLE_TIMEOUT}, \"maxLifetime\": ${RUNTIME_MAX_LIFETIME}}" \
     --output json)
   RUNTIME_ID=$(echo "$RUNTIME_RESPONSE" | jq -r '.agentRuntimeId')

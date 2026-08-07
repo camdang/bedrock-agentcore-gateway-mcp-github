@@ -134,10 +134,11 @@ echo "Gateway ID: ${GATEWAY_ID}"
 echo ""
 echo "--- Step 3: Create Gateway Target ---"
 TARGET_NAME="GitHubMCP"
+TARGET_ID=$(state_get "gateway_target_id")
 
 EXISTING_TARGET=$(aws bedrock-agentcore-control get-gateway-target \
   --gateway-identifier "$GATEWAY_ID" \
-  --name "$TARGET_NAME" \
+  --target-id "$TARGET_ID" \
   --region "$AWS_REGION" 2>/dev/null || true)
 
 RUNTIME_ID=$(state_get "runtime_id")
@@ -169,6 +170,7 @@ if [[ -n "$EXISTING_TARGET" ]]; then
   aws bedrock-agentcore-control update-gateway-target \
     --gateway-identifier "$GATEWAY_ID" \
     --name "$TARGET_NAME" \
+    --target-id "$TARGET_ID" \
     --region "$AWS_REGION" \
     --target-configuration "$TARGET_CONFIG" \
     --credential-provider-configurations "$CRED_CONFIG"
@@ -184,6 +186,7 @@ else
 fi
 
 state_set "gateway_target_name" "$TARGET_NAME"
+state_set "gateway_target_id" "$TARGET_ID"
 
 # Fetch final gateway URL if not set yet
 if [[ -z "$(state_get 'gateway_url')" ]]; then

@@ -25,21 +25,7 @@ Caller (SigV4) ──▶ AgentCore Gateway (IAM inbound)
 
 ## Quick Start
 
-### Step 1: Create a GitHub repo and push the sample project
-
-```bash
-# Create a new repo (public or private)
-gh repo create my-task-manager --private --clone
-cd my-task-manager
-
-# Copy the sample project files
-cp -r ../gateway_mcp/sample-project/* .
-git add .
-git commit -m "Initial commit — task manager with known bugs"
-git push -u origin main
-```
-
-### Step 2: Create a GitHub App and install it on the repo
+### Step 1: Create a GitHub App and install it on target GitHub org(s) or repo(s)
 
 1. Go to https://github.com/settings/apps
 2. Click **"New GitHub App"**
@@ -55,7 +41,7 @@ git push -u origin main
    | Pull requests | Read & Write | `create_pull_request` |
    | Metadata | Read-only | Required by GitHub for all apps |
 5. Under **Organization permissions**: none required
-6. Under **Where can this GitHub App be installed?**: select "Only on this account"
+6. Under **Where can this GitHub App be installed?**: select "Any account"
 7. Click **"Create GitHub App"**
 8. Note the **App ID** (shown at the top of the app page)
 9. Scroll to **"Private keys"** and click **"Generate a private key"** — a `.pem` file downloads
@@ -73,22 +59,11 @@ export GITHUB_APP_PRIVATE_KEY_FILE="/path/to/your-app.private-key.pem"
 export GITHUB_APP_INSTALLATION_ID="78901234"
 ```
 
-### Step 3: Seed bug issues
+### Step 2: Deploy to AgentCore
 
 ```bash
-# From the gateway_mcp/ folder
-./seed-issues.sh YOUR_GITHUB_USER my-task-manager
-```
-
-This creates 9 issues in your repo — one for each intentional bug. You can view them at `https://github.com/YOUR_GITHUB_USER/my-task-manager/issues`.
-
-### Step 4: Deploy to AgentCore
-
-```bash
-cd gateway_mcp
-
 # (Optional) Override region — defaults to your AWS CLI configured region
-export AWS_REGION="us-west-2"
+export AWS_REGION="us-east-1"
 
 # Deploy everything
 ./deploy-all.sh
@@ -101,7 +76,7 @@ This will:
 4. Create the AgentCore Runtime (MCP protocol)
 5. Create an IAM-authenticated AgentCore Gateway pointing to the runtime
 
-### Step 5: Test the runtime directly
+### Step 3: Test the runtime directly
 
 Test the runtime before testing through the gateway:
 
